@@ -1,0 +1,1868 @@
+<!-- ... existing code ... -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Hello Kitty's Magical Adventure - 3D Glitter Snakes & Ladders</title>
+  <!-- Kawaii Rounded Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS & Three.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --turn-primary: #ff1744;
+      --turn-dark: #b71c1c;
+      --turn-glow: rgba(255, 23, 68, 0.55);
+      --turn-soft: #ffe5ec;
+      --turn-border: #ff5252;
+      --rainbow-grad: linear-gradient(120deg, #ff477e, #ff9f1c, #ffbe0b, #2ec4b6, #3a86ff, #9b5de5, #ff477e);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Quicksand', sans-serif;
+      color: #5c1638;
+    }
+
+    body {
+      /* Enchanted Full-Viewport Pastel & Glitter Backdrop */
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.9) 0%, transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(255, 224, 245, 0.92) 0%, transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(255, 243, 196, 0.8) 0%, transparent 48%),
+        linear-gradient(135deg, #ffd1e8 0%, #ffe6f4 40%, #f3d9ff 75%, #ffd6ea 100%);
+    }
+
+    h1, h2, h3, .font-fredoka {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    @keyframes rainbowSlide {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .rainbow-bg {
+      background: var(--rainbow-grad);
+      background-size: 260% 260%;
+      animation: rainbowSlide 3.6s ease infinite;
+    }
+
+    .rainbow-border {
+      border-color: transparent !important;
+      background-image: linear-gradient(#ffffff, #ffffff), var(--rainbow-grad);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      background-size: 100% 100%, 260% 260%;
+      animation: rainbowSlide 3.6s ease infinite;
+    }
+
+    /* Ambient Floating Clouds */
+    .fairy-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      filter: blur(2px);
+      animation: floatCloud linear infinite;
+    }
+    .cloud::before, .cloud::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 50%;
+    }
+    .cloud::before { width: 55%; height: 140%; top: -55%; left: 15%; }
+    .cloud::after { width: 42%; height: 115%; top: -40%; right: 16%; }
+
+    @keyframes floatCloud {
+      from { transform: translateX(-25vw); }
+      to { transform: translateX(120vw); }
+    }
+
+    /* Glitter Shimmer Overlay */
+    #glitter-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+    }
+
+    /* Full-Viewport Stage */
+    .viewport-stage {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100dvh;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 54px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+      padding-left: calc(env(safe-area-inset-left, 0px) + 8px);
+      padding-right: calc(env(safe-area-inset-right, 0px) + 8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 768px) {
+      .viewport-stage {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 60px);
+        padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 22px);
+        padding-left: calc(env(safe-area-inset-left, 0px) + 16px);
+        padding-right: calc(env(safe-area-inset-right, 0px) + 16px);
+      }
+    }
+
+    /* Top Floating HUD Bar */
+    .top-hud {
+      position: fixed;
+      top: env(safe-area-inset-top, 0px);
+      left: env(safe-area-inset-left, 0px);
+      right: env(safe-area-inset-right, 0px);
+      z-index: 30;
+      padding: 6px 10px;
+      background: rgba(255, 248, 252, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid rgba(244, 114, 182, 0.45);
+      box-shadow: 0 6px 20px rgba(190, 24, 93, 0.14);
+    }
+
+    .kawaii-title {
+      background: linear-gradient(180deg, #ff4da6 0%, #c2185b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 0 #ffffff);
+    }
+
+    /* Full-Height / Full-Width Board Wrapper */
+    .board-stage-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Square Board sized to maximize viewport width & height cleanly */
+    .board-frame {
+      position: relative;
+      width: min(100%, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 146px));
+      aspect-ratio: 1 / 1;
+      border: 4px solid #f59e0b;
+      border-radius: 20px;
+      background: #ffffff;
+      box-shadow:
+        0 0 0 3px #ffffff,
+        0 14px 36px rgba(190, 24, 93, 0.25),
+        0 0 28px var(--turn-glow);
+      overflow: hidden;
+      transition: box-shadow 0.4s ease;
+    }
+
+    @media (min-width: 768px) {
+      .board-frame {
+        width: min(94vw, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 86px));
+        border-radius: 26px;
+      }
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .board-cell {
+      position: relative;
+      border: 1px solid rgba(244, 114, 182, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cell-pink { background: linear-gradient(145deg, #ffd6e8 0%, #ffc2de 100%); }
+    .cell-white { background: linear-gradient(145deg, #ffffff 0%, #fff5fa 100%); }
+    .cell-lavender { background: linear-gradient(145deg, #f5e6ff 0%, #ebd4ff 100%); }
+    .cell-gold { background: linear-gradient(145deg, #fff6d6 0%, #fde68a 100%); }
+
+    .cell-num {
+      position: absolute;
+      top: 2px;
+      left: 3.5px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.56rem, 1.5vw, 0.92rem);
+      color: #9d174d;
+      line-height: 1;
+      z-index: 2;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .cell-motif {
+      width: 54%;
+      height: 54%;
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .snakes-ladders-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* 3D Player Tokens Layer */
+    .tokens-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .kitty-token {
+      position: absolute;
+      width: 10.6%;
+      height: 10.6%;
+      transform: translate(-50%, -56%);
+      transition:
+        left 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        top 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.22s ease;
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kitty-token.sliding {
+      transition:
+        left 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 25;
+    }
+
+    .kitty-token img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 6px rgba(60, 10, 35, 0.42));
+    }
+
+    .token-aura {
+      position: absolute;
+      bottom: 4%;
+      width: 82%;
+      height: 34%;
+      border-radius: 50%;
+      opacity: 0.65;
+      z-index: -1;
+      transition: all 0.3s ease;
+    }
+
+    .kitty-token.is-active {
+      z-index: 22;
+      animation: activeKittyHop 1.05s infinite ease-in-out;
+    }
+
+    .kitty-token.is-active .token-aura {
+      width: 118%;
+      height: 48%;
+      opacity: 1;
+      animation: auraPulse 1.05s infinite ease-in-out;
+    }
+
+    .token-tag {
+      position: absolute;
+      top: -18%;
+      padding: 0 4px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.5rem, 1.1vw, 0.68rem);
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      line-height: 1.25;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.28);
+      white-space: nowrap;
+    }
+
+    @keyframes activeKittyHop {
+      0%, 100% { transform: translate(-50%, -56%) scale(1.12); }
+      50% { transform: translate(-50%, -70%) scale(1.22); }
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.85; }
+      50% { transform: scale(1.28); opacity: 1; }
+    }
+
+    /* Floating Compact Racers Strip (Bottom-Left on Desktop, Top-Subtle Strip on Mobile) */
+    .floating-racers {
+      position: fixed;
+      z-index: 28;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 250, 253, 0.88);
+      backdrop-filter: blur(12px);
+      border: 2px solid rgba(244, 114, 182, 0.55);
+      box-shadow: 0 8px 24px rgba(190, 24, 93, 0.18);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 16px);
+      overflow-x: auto;
+    }
+
+    @media (min-width: 768px) {
+      .floating-racers {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+        left: calc(env(safe-area-inset-left, 0px) + 16px);
+        transform: none;
+        flex-direction: column;
+        align-items: stretch;
+        border-radius: 22px;
+        padding: 8px;
+        gap: 6px;
+        max-width: none;
+      }
+    }
+
+    /* Floating Compact Dice & Roll Dock */
+    .floating-dice-dock {
+      position: fixed;
+      z-index: 32;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px 6px 8px;
+      border-radius: 999px;
+      background: rgba(255, 250, 253, 0.92);
+      backdrop-filter: blur(14px);
+      border: 2.5px solid var(--turn-primary);
+      box-shadow: 0 10px 26px rgba(60, 10, 35, 0.24), 0 0 18px var(--turn-glow);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    @media (min-width: 768px) {
+      .floating-dice-dock {
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+        left: auto;
+        right: calc(env(safe-area-inset-right, 0px) + 18px);
+        transform: none;
+        padding: 8px 12px 8px 10px;
+        gap: 10px;
+      }
+    }
+
+    .mini-3d-spotlight {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: #fff8fc;
+      border: 2px solid var(--turn-primary);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-roll-compact {
+      background: linear-gradient(180deg, var(--turn-primary) 0%, var(--turn-dark) 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 0 var(--turn-dark), 0 6px 14px var(--turn-glow);
+      color: #ffffff;
+      font-family: 'Fredoka', sans-serif;
+      min-height: 42px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, background 0.35s ease;
+      white-space: nowrap;
+    }
+
+    .btn-roll-compact:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-roll-compact:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .btn-roll-compact:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Compact 3D-Styled Die */
+    .dice-cube-sm {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(145deg, #ffffff 0%, var(--turn-soft) 100%);
+      border: 2.5px solid var(--turn-primary);
+      border-radius: 12px;
+      box-shadow: 0 3px 0 var(--turn-dark);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 5px;
+      gap: 2px;
+      flex-shrink: 0;
+      transition: border-color 0.35s ease, background 0.35s ease;
+    }
+
+    .dice-cube-sm.rolling {
+      animation: diceWobble 0.42s infinite ease-in-out;
+    }
+
+    @keyframes diceWobble {
+      0% { transform: rotate(0deg) scale(1.06); }
+      25% { transform: rotate(-18deg) scale(1.14); }
+      50% { transform: rotate(16deg) scale(1.1); }
+      75% { transform: rotate(-12deg) scale(1.14); }
+      100% { transform: rotate(0deg) scale(1.06); }
+    }
+
+    .pip {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--turn-primary);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.12s ease, transform 0.12s ease, background 0.35s ease;
+    }
+
+    .pip.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Floating Toast Notification (Replaces Game Log) */
+    .floating-toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 56px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 36;
+      max-width: min(92vw, 440px);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid var(--turn-primary);
+      box-shadow: 0 8px 22px rgba(60, 10, 35, 0.18);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #4a0e2e;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .floating-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Color Swatch Buttons */
+    .color-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .color-swatch:hover { transform: scale(1.12); }
+    .color-swatch.selected {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2.5px #3b0724, 0 4px 10px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center">
+
+  <!-- Ambient Fairy Clouds -->
+  <div class="fairy-bg" aria-hidden="true">
+    <div class="cloud" style="width: 180px; height: 54px; top: 8%; animation-duration: 38s; animation-delay: -5s;"></div>
+    <div class="cloud" style="width: 240px; height: 68px; top: 30%; animation-duration: 52s; animation-delay: -22s;"></div>
+    <div class="cloud" style="width: 150px; height: 46px; top: 70%; animation-duration: 44s; animation-delay: -14s;"></div>
+  </div>
+
+  <!-- Interactive Glitter & Sparkle Particle Canvas -->
+  <canvas id="glitter-canvas"></canvas>
+
+  <!-- Floating Top HUD Bar -->
+  <header class="top-hud flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <button id="btn-new-game" class="min-h-[36px] px-2.5 py-1 rounded-full bg-white hover:bg-pink-50 border-2 border-pink-300 text-pink-700 font-bold text-xs shadow-sm flex items-center gap-1 active:scale-95 transition shrink-0">
+        <span>🎀</span> <span>Setup</span>
+      </button>
+      <div class="min-w-0 leading-tight">
+        <div class="kawaii-title font-fredoka text-sm sm:text-base font-bold truncate">
+          ✨ Hello Kitty's Magical Adventure ✨
+        </div>
+        <div class="text-[10px] font-bold text-pink-700/85 truncate">
+          Developed by Thinuli Hiyansa
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Turn Badge -->
+    <div id="hud-turn-pill" class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-white font-fredoka text-xs font-bold shadow transition" style="background: var(--turn-primary);">
+      <span id="hud-turn-label">P1 Turn</span>
+    </div>
+
+    <!-- Quick Utility Controls -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-glitter-burst" class="min-h-[36px] px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 text-amber-700 font-bold text-xs shadow-sm active:scale-95 transition" title="Sparkle Burst">
+        ✨
+      </button>
+      <button id="btn-rules" class="min-h-[36px] px-2.5 py-1 rounded-full bg-white hover:bg-pink-50 border-2 border-pink-300 text-pink-700 font-bold text-xs shadow-sm active:scale-95 transition" title="Rules">
+        📖
+      </button>
+      <button id="btn-sound" class="min-h-[36px] px-2.5 py-1 rounded-full bg-white hover:bg-pink-50 border-2 border-pink-300 text-pink-700 font-bold text-xs shadow-sm active:scale-95 transition" title="Toggle Sound">
+        <span id="sound-icon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Toast Alert (Replaces Game Log) -->
+  <div id="floating-toast" class="floating-toast" role="status" aria-live="polite">
+    ✨ Ready for adventure!
+  </div>
+
+  <!-- Full-Viewport Board Stage -->
+  <main class="viewport-stage">
+    <div class="board-stage-wrapper">
+      <div class="board-frame" id="board-frame">
+        <div class="board-grid" id="board-grid"></div>
+        <svg class="snakes-ladders-svg" id="snakes-ladders-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+        <div class="tokens-layer" id="tokens-layer"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Compact Floating Racers Strip -->
+  <aside id="floating-racers" class="floating-racers" aria-label="Players Standings"></aside>
+
+  <!-- Floating Compact Dice & Roll Dock -->
+  <div id="floating-dice-dock" class="floating-dice-dock">
+    <div class="mini-3d-spotlight" title="Active 3D Hello Kitty">
+      <canvas id="live-3d-kitty-canvas" class="w-full h-full block"></canvas>
+    </div>
+
+    <button id="btn-roll" class="btn-roll-compact">
+      <span>🎲</span>
+      <span id="btn-roll-text">ROLL</span>
+    </button>
+
+    <div id="dice-cube" class="dice-cube-sm" aria-label="Dice">
+      <div class="pip show" data-pip="0"></div>
+      <div class="pip" data-pip="1"></div>
+      <div class="pip show" data-pip="2"></div>
+      <div class="pip show" data-pip="3"></div>
+      <div class="pip" data-pip="4"></div>
+      <div class="pip show" data-pip="5"></div>
+      <div class="pip show" data-pip="6"></div>
+      <div class="pip" data-pip="7"></div>
+      <div class="pip show" data-pip="8"></div>
+    </div>
+  </div>
+
+  <!-- MULTIPLAYER & COLOR SETUP MODAL -->
+  <div id="setup-modal" class="fixed inset-0 bg-pink-950/55 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="bg-white border-4 border-pink-400 rounded-[30px] max-w-md w-full p-5 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto">
+      <div class="text-center mb-3.5">
+        <span class="inline-block px-3 py-0.5 rounded-full bg-pink-100 text-pink-700 font-bold text-[11px] mb-1">
+          Developed by Thinuli Hiyansa
+        </span>
+        <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-pink-600">Hello Kitty Racers</h2>
+        <p class="text-xs font-semibold text-pink-800/80 mt-0.5">
+          Enter your name, pick your color or 🌈 Rainbow, and race to 100!
+        </p>
+      </div>
+
+      <!-- Player Count Selector -->
+      <div class="grid grid-cols-3 gap-2 mb-3.5">
+        <button type="button" data-count="2" class="count-btn min-h-[40px] rounded-2xl font-fredoka font-bold text-xs sm:text-sm border-2 border-pink-500 bg-pink-500 text-white shadow-sm transition">
+          2 Racers
+        </button>
+        <button type="button" data-count="3" class="count-btn min-h-[40px] rounded-2xl font-fredoka font-bold text-xs sm:text-sm border-2 border-pink-200 bg-pink-50 text-pink-700 hover:border-pink-400 transition">
+          3 Racers
+        </button>
+        <button type="button" data-count="4" class="count-btn min-h-[40px] rounded-2xl font-fredoka font-bold text-xs sm:text-sm border-2 border-pink-200 bg-pink-50 text-pink-700 hover:border-pink-400 transition">
+          4 Racers
+        </button>
+      </div>
+
+      <!-- Player Name, Color & Rainbow Rows -->
+      <div id="setup-players-list" class="space-y-2.5 mb-4"></div>
+
+      <button id="btn-start-game" class="w-full min-h-[50px] rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 border-2 border-white text-white font-fredoka text-base sm:text-lg font-bold shadow-lg hover:brightness-105 active:scale-98 transition cursor-pointer">
+        ✨ START MAGICAL RACE ✨
+      </button>
+    </div>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rules-modal" class="hidden fixed inset-0 bg-pink-950/55 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="bg-white border-4 border-pink-400 rounded-[30px] max-w-md w-full p-5 sm:p-6 shadow-2xl">
+      <h2 class="font-fredoka text-2xl font-bold text-pink-600 text-center mb-3">🎀 How to Play 🎀</h2>
+      <ul class="space-y-2 text-sm font-semibold text-pink-950 mb-5">
+        <li>🌈 <strong>Custom Colors & Rainbow:</strong> Pick any color swatch or <strong>Rainbow</strong>—the floating Roll button, die, glow, and 3D Hello Kitty adapt to your color!</li>
+        <li>🪜 <strong>3D Ladders:</strong> Land at the bottom of a ladder to climb straight up!</li>
+        <li>🐍 <strong>3D Snakes:</strong> Land on a snake's head and slide down to its tail!</li>
+        <li>⭐ <strong>Lucky Six:</strong> Roll a <strong>6</strong> for an instant bonus roll!</li>
+        <li>👑 <strong>Square 100:</strong> First Hello Kitty to reach 100 wins!</li>
+      </ul>
+      <button id="btn-close-rules" class="w-full min-h-[46px] rounded-2xl bg-pink-500 text-white font-fredoka text-base font-bold shadow-md hover:bg-pink-600 transition cursor-pointer">
+        Let's Play! 💖
+      </button>
+    </div>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div id="win-modal" class="hidden fixed inset-0 bg-pink-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div id="win-card" class="bg-white border-4 rounded-[32px] max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="text-3xl mb-1">👑✨🎀✨👑</div>
+      <h2 class="font-fredoka text-2xl sm:text-3xl font-bold text-pink-600 mb-1">MAGICAL VICTORY!</h2>
+      <div id="winner-3d-preview" class="w-28 h-28 mx-auto my-3 rounded-3xl border-4 p-1 flex items-center justify-center shadow-inner bg-pink-50">
+        <img id="winner-kitty-img" src="" alt="Winner 3D Kitty" class="w-full h-full object-contain" />
+      </div>
+      <div id="winner-pill" class="inline-block px-3 py-1 rounded-full text-xs font-bold text-white mb-1">
+        RUBY KITTY
+      </div>
+      <p id="winner-name-text" class="font-fredoka text-2xl font-bold text-pink-950 mb-1">
+        Player 1 Wins!
+      </p>
+      <p class="text-xs font-semibold text-pink-700 mb-5">
+        Developed by Thinuli Hiyansa
+      </p>
+      <button id="btn-play-again" class="w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-fredoka text-base sm:text-lg font-bold shadow-lg hover:brightness-105 transition cursor-pointer">
+        🎀 Play Again 🎀
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Hello Kitty's Magical Adventure - Full-Viewport 3D Rainbow Edition
+     * Developed by Thinuli Hiyansa
+     */
+
+    // --- 1. CURATED COLOR SWATCHES + RAINBOW OPTION ---
+    const COLOR_PALETTE = [
+      {
+        id: 'ruby',
+        name: 'Ruby Red',
+        primary: '#ff1744',
+        dark: '#b71c1c',
+        glow: 'rgba(255, 23, 68, 0.55)',
+        soft: '#ffe5ec',
+        border: '#ff5252',
+        hexColor: 0xff1744,
+        isRainbow: false
+      },
+      {
+        id: 'rainbow',
+        name: 'Rainbow',
+        primary: '#ec4899',
+        dark: '#9333ea',
+        glow: 'rgba(236, 72, 153, 0.65)',
+        soft: '#fdf2f8',
+        border: '#f472b6',
+        hexColor: 0xff477e,
+        isRainbow: true
+      },
+      {
+        id: 'purple',
+        name: 'Royal Purple',
+        primary: '#8e24aa',
+        dark: '#4a148c',
+        glow: 'rgba(156, 39, 176, 0.52)',
+        soft: '#f3e5f5',
+        border: '#ba68c8',
+        hexColor: 0x9c27b0,
+        isRainbow: false
+      },
+      {
+        id: 'blue',
+        name: 'Ocean Blue',
+        primary: '#0288d1',
+        dark: '#01579b',
+        glow: 'rgba(2, 136, 209, 0.52)',
+        soft: '#e1f5fe',
+        border: '#4fc3f7',
+        hexColor: 0x03a9f4,
+        isRainbow: false
+      },
+      {
+        id: 'gold',
+        name: 'Sunshine Gold',
+        primary: '#ef6c00',
+        dark: '#bf360c',
+        glow: 'rgba(255, 143, 0, 0.55)',
+        soft: '#fff8e1',
+        border: '#ffb300',
+        hexColor: 0xff9800,
+        isRainbow: false
+      },
+      {
+        id: 'mint',
+        name: 'Mint Berry',
+        primary: '#0d9488',
+        dark: '#115e59',
+        glow: 'rgba(13, 148, 136, 0.5)',
+        soft: '#ccfbf1',
+        border: '#2dd4bf',
+        hexColor: 0x14b8a6,
+        isRainbow: false
+      }
+    ];
+
+    const RAINBOW_HEX_CYCLE = [0xff477e, 0xff9f1c, 0xffbe0b, 0x2ec4b6, 0x3a86ff, 0x9b5de5];
+    const RAINBOW_CSS_CYCLE = ['#ff477e', '#ff9f1c', '#eab308', '#10b981', '#3b82f6', '#8b5cf6'];
+
+    function getPaletteById(id) {
+      return COLOR_PALETTE.find(c => c.id === id) || COLOR_PALETTE[0];
+    }
+
+    function getLiveRainbowHex(offset = 0) {
+      const idx = Math.floor(performance.now() / 320 + offset) % RAINBOW_HEX_CYCLE.length;
+      return RAINBOW_HEX_CYCLE[idx];
+    }
+
+    function getLiveRainbowCss(offset = 0) {
+      const idx = Math.floor(performance.now() / 320 + offset) % RAINBOW_CSS_CYCLE.length;
+      return RAINBOW_CSS_CYCLE[idx];
+    }
+
+    // --- 2. BOARD SNAKES & LADDERS CONFIGURATION ---
+    const LADDERS = [
+      { start: 3, end: 22, color: '#f59e0b' },
+      { start: 8, end: 26, color: '#ec4899' },
+      { start: 20, end: 42, color: '#f59e0b' },
+      { start: 28, end: 55, color: '#fb7185' },
+      { start: 40, end: 61, color: '#f59e0b' },
+      { start: 51, end: 73, color: '#ec4899' },
+      { start: 71, end: 92, color: '#f59e0b' }
+    ];
+
+    const SNAKES = [
+      { start: 17, end: 4, body: '#a855f7', belly: '#f3e8ff' },
+      { start: 34, end: 12, body: '#0ea5e9', belly: '#e0f2fe' },
+      { start: 48, end: 25, body: '#f43f5e', belly: '#ffe4e6' },
+      { start: 62, end: 39, body: '#c084fc', belly: '#faf5ff' },
+      { start: 77, end: 56, body: '#14b8a6', belly: '#ccfbf1' },
+      { start: 88, end: 66, body: '#fb7185', belly: '#fff1f2' },
+      { start: 97, end: 78, body: '#6366f1', belly: '#eef2ff' }
+    ];
+
+    const JUMP_MAP = {};
+    LADDERS.forEach(l => (JUMP_MAP[l.start] = { type: 'ladder', to: l.end }));
+    SNAKES.forEach(s => (JUMP_MAP[s.start] = { type: 'snake', to: s.end }));
+
+    // --- 3. TRUE 3D THREE.JS HELLO KITTY SCULPTOR & RENDERER ---
+    function build3DHelloKittyMesh(hexColor) {
+      const group = new THREE.Group();
+
+      const whiteMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.22,
+        metalness: 0.05
+      });
+
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: hexColor,
+        roughness: 0.24,
+        metalness: 0.16
+      });
+
+      const blackMat = new THREE.MeshStandardMaterial({
+        color: 0x1f1219,
+        roughness: 0.15
+      });
+
+      const noseMat = new THREE.MeshStandardMaterial({
+        color: 0xffd600,
+        roughness: 0.2,
+        metalness: 0.1
+      });
+
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xffd54f,
+        roughness: 0.25,
+        metalness: 0.55
+      });
+
+      // Pedestal Base
+      const baseMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.08, 0.22, 32), accentMat);
+      baseMesh.position.y = -1.32;
+      group.add(baseMesh);
+
+      const rimMesh = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.07, 16, 36), goldMat);
+      rimMesh.rotation.x = Math.PI / 2;
+      rimMesh.position.y = -1.21;
+      group.add(rimMesh);
+
+      // 3D Torso / Overalls
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.72, 0.92, 24), accentMat);
+      torso.position.y = -0.68;
+      group.add(torso);
+
+      // Paws & Feet
+      const armGeo = new THREE.SphereGeometry(0.24, 16, 16);
+      armGeo.scale(1.1, 1.45, 0.95);
+      const leftArm = new THREE.Mesh(armGeo, whiteMat);
+      leftArm.position.set(-0.68, -0.58, 0.1);
+      leftArm.rotation.z = 0.45;
+      group.add(leftArm);
+
+      const rightArm = new THREE.Mesh(armGeo, whiteMat);
+      rightArm.position.set(0.68, -0.58, 0.1);
+      rightArm.rotation.z = -0.45;
+      group.add(rightArm);
+
+      const footGeo = new THREE.SphereGeometry(0.26, 16, 16);
+      footGeo.scale(1.1, 0.75, 1.3);
+      const leftFoot = new THREE.Mesh(footGeo, whiteMat);
+      leftFoot.position.set(-0.34, -1.12, 0.16);
+      group.add(leftFoot);
+
+      const rightFoot = new THREE.Mesh(footGeo, whiteMat);
+      rightFoot.position.set(0.34, -1.12, 0.16);
+      group.add(rightFoot);
+
+      // 3D Head & Ears
+      const headGeo = new THREE.SphereGeometry(1.05, 32, 32);
+      headGeo.scale(1.22, 0.96, 0.94);
+      const head = new THREE.Mesh(headGeo, whiteMat);
+      head.position.y = 0.42;
+      group.add(head);
+
+      const earGeo = new THREE.ConeGeometry(0.36, 0.62, 24);
+      const leftEar = new THREE.Mesh(earGeo, whiteMat);
+      leftEar.position.set(-0.84, 1.24, 0.02);
+      leftEar.rotation.z = 0.42;
+      group.add(leftEar);
+
+      const rightEar = new THREE.Mesh(earGeo, whiteMat);
+      rightEar.position.set(0.84, 1.24, 0.02);
+      rightEar.rotation.z = -0.42;
+      group.add(rightEar);
+
+      // Eyes & Nose
+      const eyeGeo = new THREE.SphereGeometry(0.11, 16, 16);
+      eyeGeo.scale(0.85, 1.2, 0.65);
+      const leftEye = new THREE.Mesh(eyeGeo, blackMat);
+      leftEye.position.set(-0.46, 0.36, 0.94);
+      group.add(leftEye);
+
+      const rightEye = new THREE.Mesh(eyeGeo, blackMat);
+      rightEye.position.set(0.46, 0.36, 0.94);
+      group.add(rightEye);
+
+      const noseGeo = new THREE.SphereGeometry(0.13, 16, 16);
+      noseGeo.scale(1.3, 0.85, 0.7);
+      const nose = new THREE.Mesh(noseGeo, noseMat);
+      nose.position.set(0, 0.21, 0.99);
+      group.add(nose);
+
+      // Whiskers
+      const whiskerGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.42, 8);
+      whiskerGeo.rotateZ(Math.PI / 2);
+      const whiskerOffsets = [
+        { y: 0.44, rz: -0.14 },
+        { y: 0.28, rz: 0.0 },
+        { y: 0.12, rz: 0.14 }
+      ];
+      whiskerOffsets.forEach(w => {
+        const lw = new THREE.Mesh(whiskerGeo, blackMat);
+        lw.position.set(-1.16, w.y, 0.45);
+        lw.rotation.z = w.rz;
+        lw.rotation.y = 0.35;
+        group.add(lw);
+
+        const rw = new THREE.Mesh(whiskerGeo, blackMat);
+        rw.position.set(1.16, w.y, 0.45);
+        rw.rotation.z = -w.rz;
+        rw.rotation.y = -0.35;
+        group.add(rw);
+      });
+
+      // Signature 3D Bow
+      const bowGroup = new THREE.Group();
+      bowGroup.position.set(0.76, 1.06, 0.56);
+      bowGroup.rotation.set(0.15, 0.25, -0.38);
+      bowGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.19, 16, 16), accentMat));
+
+      const bowLoopGeo = new THREE.SphereGeometry(0.32, 18, 18);
+      bowLoopGeo.scale(1.15, 0.88, 0.72);
+      const leftLoop = new THREE.Mesh(bowLoopGeo, accentMat);
+      leftLoop.position.set(-0.34, 0, 0);
+      bowGroup.add(leftLoop);
+
+      const rightLoop = new THREE.Mesh(bowLoopGeo, accentMat);
+      rightLoop.position.set(0.34, 0, 0);
+      bowGroup.add(rightLoop);
+
+      group.add(bowGroup);
+      group.userData.accentMat = accentMat;
+      return group;
+    }
+
+    const kitty3DSnapshots = {};
+
+    function generate3DKittySnapshots() {
+      if (typeof THREE === 'undefined') return;
+
+      const size = 256;
+      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(size, size);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
+      camera.position.set(0, 0.18, 5.4);
+      camera.lookAt(0, -0.05, 0);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      keyLight.position.set(3, 5, 5);
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffb6d9, 0.55);
+      rimLight.position.set(-4, 2, -3);
+      scene.add(rimLight);
+
+      COLOR_PALETTE.forEach(palette => {
+        const kitty = build3DHelloKittyMesh(palette.hexColor);
+        kitty.rotation.y = -0.22;
+        kitty.rotation.x = 0.08;
+        scene.add(kitty);
+        renderer.render(scene, camera);
+        kitty3DSnapshots[palette.id] = renderer.domElement.toDataURL('image/png');
+        scene.remove(kitty);
+      });
+
+      renderer.dispose();
+    }
+
+    class Live3DSpotlight {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        if (!this.canvas || typeof THREE === 'undefined') return;
+
+        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, alpha: true, antialias: true });
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.setSize(96, 96, false);
+
+        this.scene = new THREE.Scene();
+        this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 20);
+        this.camera.position.set(0, 0.2, 5.2);
+        this.camera.lookAt(0, -0.05, 0);
+
+        this.scene.add(new THREE.AmbientLight(0xffffff, 0.82));
+        const key = new THREE.DirectionalLight(0xffffff, 0.85);
+        key.position.set(3, 5, 5);
+        this.scene.add(key);
+
+        const pinkFill = new THREE.DirectionalLight(0xff80ab, 0.45);
+        pinkFill.position.set(-3, -1, 3);
+        this.scene.add(pinkFill);
+
+        this.model = build3DHelloKittyMesh(0xff1744);
+        this.scene.add(this.model);
+        this.activePalette = COLOR_PALETTE[0];
+        this.clock = new THREE.Clock();
+        this.animate = this.animate.bind(this);
+        requestAnimationFrame(this.animate);
+      }
+
+      setPalette(palette) {
+        this.activePalette = palette;
+        if (this.model && this.model.userData.accentMat && !palette.isRainbow) {
+          this.model.userData.accentMat.color.setHex(palette.hexColor);
+        }
+      }
+
+      animate() {
+        requestAnimationFrame(this.animate);
+        const t = this.clock.getElapsedTime();
+        if (this.model) {
+          this.model.rotation.y = Math.sin(t * 2.0) * 0.45;
+          this.model.position.y = Math.sin(t * 3.5) * 0.08;
+          if (this.activePalette && this.activePalette.isRainbow && this.model.userData.accentMat) {
+            this.model.userData.accentMat.color.setHex(getLiveRainbowHex(0));
+          }
+        }
+        this.renderer.render(this.scene, this.camera);
+      }
+    }
+
+    // --- 4. GLITTER & SPARKLE PARTICLE SYSTEM ---
+    class GlitterEngine {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.particles = [];
+        this.ambientStars = [];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+
+        for (let i = 0; i < 28; i++) {
+          this.ambientStars.push(this.createAmbientStar(true));
+        }
+        this.loop = this.loop.bind(this);
+        requestAnimationFrame(this.loop);
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      createAmbientStar(randomY = false) {
+        const colors = ['#ffffff', '#ffd54f', '#ff80ab', '#ea80fc', '#80d8ff'];
+        return {
+          x: Math.random() * this.canvas.width,
+          y: randomY ? Math.random() * this.canvas.height : this.canvas.height + 10,
+          size: 3 + Math.random() * 4.5,
+          vy: -0.25 - Math.random() * 0.4,
+          vx: (Math.random() - 0.5) * 0.25,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      }
+
+      burst(x, y, hexColorStr = '#ff4081', count = 34) {
+        const palette = [hexColorStr, '#ffffff', '#ffd740', '#ff80ab', '#38bdf8', '#c084fc'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.5 + Math.random() * 6;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.4,
+            size: 4 + Math.random() * 5.5,
+            alpha: 1,
+            decay: 0.015 + Math.random() * 0.014,
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.2,
+            color: palette[Math.floor(Math.random() * palette.length)]
+          });
+        }
+      }
+
+      drawFourPointStar(x, y, r, color, alpha, rot = 0) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.quadraticCurveTo(0, 0, 0, r);
+        ctx.quadraticCurveTo(0, 0, -r, 0);
+        ctx.quadraticCurveTo(0, 0, 0, -r);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      loop() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        this.ambientStars.forEach((s, idx) => {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.phase += 0.05;
+          if (s.y < -15) this.ambientStars[idx] = this.createAmbientStar(false);
+          const twinkle = 0.35 + Math.abs(Math.sin(s.phase)) * 0.65;
+          this.drawFourPointStar(s.x, s.y, s.size, s.color, twinkle, s.phase * 0.3);
+        });
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.rot += p.vrot;
+          p.alpha -= p.decay;
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+          } else {
+            this.drawFourPointStar(p.x, p.y, p.size, p.color, p.alpha, p.rot);
+          }
+        }
+
+        requestAnimationFrame(this.loop);
+      }
+    }
+
+    // --- 5. WEB AUDIO MAGICAL SOUND FX ---
+    class MagicalAudio {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) this.ctx = new Ctx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+
+      tone(freq, type = 'sine', dur = 0.12, delay = 0, vol = 0.14) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      diceTick() { this.tone(540 + Math.random() * 260, 'triangle', 0.05, 0, 0.09); }
+      hop(step) { this.tone(460 + (step % 6) * 48, 'sine', 0.11, 0, 0.14); }
+      sparkle() {
+        [1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => this.tone(f, 'sine', 0.16, i * 0.055, 0.11));
+      }
+      ladder() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 'triangle', 0.16, i * 0.085, 0.16));
+      }
+      snake() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(560, now);
+        osc.frequency.exponentialRampToValueAtTime(165, now + 0.55);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      }
+      bonusSix() {
+        this.tone(784, 'sine', 0.12, 0, 0.15);
+        this.tone(1046.5, 'sine', 0.24, 0.1, 0.17);
+      }
+      win() {
+        [
+          { f: 523.25, d: 0.14, t: 0 },
+          { f: 659.25, d: 0.14, t: 0.14 },
+          { f: 783.99, d: 0.14, t: 0.28 },
+          { f: 1046.5, d: 0.35, t: 0.42 },
+          { f: 783.99, d: 0.14, t: 0.80 },
+          { f: 1046.5, d: 0.55, t: 0.96 }
+        ].forEach(n => this.tone(n.f, 'triangle', n.d, n.t, 0.2));
+      }
+    }
+
+    const sfx = new MagicalAudio();
+
+    // --- 6. BOARD BUILDER & 3D SHADED SNAKES/LADDERS ---
+    function getMotifSVG(type) {
+      if (type === 'bow') {
+        return `<svg viewBox="0 0 60 40" class="cell-motif">
+          <ellipse cx="18" cy="20" rx="13" ry="10" fill="#f472b6"/>
+          <ellipse cx="42" cy="20" rx="13" ry="10" fill="#f472b6"/>
+          <circle cx="30" cy="20" r="7" fill="#ec4899"/>
+        </svg>`;
+      }
+      if (type === 'star') {
+        return `<svg viewBox="0 0 50 50" class="cell-motif">
+          <polygon points="25,4 31,18 46,19 35,29 38,44 25,36 12,44 15,29 4,19 19,18" fill="#fbbf24"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 50 50" class="cell-motif">
+        <path d="M25 43 C11 32 5 22 11 13 C16 6 23 10 25 16 C27 10 34 6 39 13 C45 22 39 32 25 43 Z" fill="#f472b6"/>
+      </svg>`;
+    }
+
+    function getSquareCoords(squareNum) {
+      const clamped = Math.max(1, Math.min(100, squareNum));
+      const idx = clamped - 1;
+      const rowFromBottom = Math.floor(idx / 10);
+      const colInRow = idx % 10;
+      const col = rowFromBottom % 2 === 0 ? colInRow : 9 - colInRow;
+      const rowFromTop = 9 - rowFromBottom;
+      return { x: (col + 0.5) * 10, y: (rowFromTop + 0.5) * 10 };
+    }
+
+    function buildBoard() {
+      const grid = document.getElementById('board-grid');
+      grid.innerHTML = '';
+      const styles = ['cell-pink', 'cell-white', 'cell-lavender'];
+      const motifs = ['bow', 'star', 'heart'];
+
+      for (let rTop = 0; rTop < 10; rTop++) {
+        const rBottom = 9 - rTop;
+        for (let col = 0; col < 10; col++) {
+          const colInRow = rBottom % 2 === 0 ? col : 9 - col;
+          const num = rBottom * 10 + colInRow + 1;
+
+          const cell = document.createElement('div');
+          const cellClass = num === 100 ? 'cell-gold' : styles[(rTop + col) % styles.length];
+          cell.className = `board-cell ${cellClass}`;
+
+          const label = document.createElement('span');
+          label.className = 'cell-num';
+          label.textContent = num === 100 ? '100👑' : num;
+          cell.appendChild(label);
+
+          if ((num % 2 === 1 || num % 5 === 0) && num !== 1 && num !== 100) {
+            cell.insertAdjacentHTML('beforeend', getMotifSVG(motifs[num % motifs.length]));
+          }
+          grid.appendChild(cell);
+        }
+      }
+
+      renderSnakesAndLadders();
+    }
+
+    function renderSnakesAndLadders() {
+      const svg = document.getElementById('snakes-ladders-svg');
+      let out = '';
+
+      LADDERS.forEach(ladder => {
+        const p1 = getSquareCoords(ladder.start);
+        const p2 = getSquareCoords(ladder.end);
+        const x1 = p1.x * 10, y1 = p1.y * 10;
+        const x2 = p2.x * 10, y2 = p2.y * 10;
+        const dx = x2 - x1, dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        const nx = (-dy / len) * 16, ny = (dx / len) * 16;
+
+        out += `<g opacity="0.96">
+          <line x1="${x1 + nx + 3}" y1="${y1 + ny + 5}" x2="${x2 + nx + 3}" y2="${y2 + ny + 5}" stroke="rgba(131,24,67,0.22)" stroke-width="11" stroke-linecap="round"/>
+          <line x1="${x1 - nx + 3}" y1="${y1 - ny + 5}" x2="${x2 - nx + 3}" y2="${y2 - ny + 5}" stroke="rgba(131,24,67,0.22)" stroke-width="11" stroke-linecap="round"/>
+          <line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="#92400e" stroke-width="11" stroke-linecap="round"/>
+          <line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="#92400e" stroke-width="11" stroke-linecap="round"/>
+          <line x1="${x1 + nx}" y1="${y1 + ny}" x2="${x2 + nx}" y2="${y2 + ny}" stroke="${ladder.color}" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="${x1 - nx}" y1="${y1 - ny}" x2="${x2 - nx}" y2="${y2 - ny}" stroke="${ladder.color}" stroke-width="6.5" stroke-linecap="round"/>`;
+
+        const rungs = Math.max(4, Math.floor(len / 38));
+        for (let i = 1; i < rungs; i++) {
+          const t = i / rungs;
+          const rx = x1 + dx * t, ry = y1 + dy * t;
+          out += `
+            <line x1="${rx + nx}" y1="${ry + ny}" x2="${rx - nx}" y2="${ry - ny}" stroke="#92400e" stroke-width="9" stroke-linecap="round"/>
+            <line x1="${rx + nx}" y1="${ry + ny}" x2="${rx - nx}" y2="${ry - ny}" stroke="#fef08a" stroke-width="5" stroke-linecap="round"/>`;
+        }
+        out += `</g>`;
+      });
+
+      SNAKES.forEach((snake, idx) => {
+        const head = getSquareCoords(snake.start);
+        const tail = getSquareCoords(snake.end);
+        const hx = head.x * 10, hy = head.y * 10;
+        const tx = tail.x * 10, ty = tail.y * 10;
+        const dx = tx - hx, dy = ty - hy;
+        const len = Math.hypot(dx, dy);
+        const perpX = -dy / len, perpY = dx / len;
+        const swing = (idx % 2 === 0 ? 1 : -1) * Math.min(74, len * 0.26);
+
+        const c1x = hx + dx * 0.33 + perpX * swing;
+        const c1y = hy + dy * 0.33 + perpY * swing;
+        const c2x = hx + dx * 0.68 - perpX * swing;
+        const c2y = hy + dy * 0.68 - perpY * swing;
+        const d = `M ${hx} ${hy} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${tx} ${ty}`;
+
+        out += `<g opacity="0.96">
+          <path d="${d}" fill="none" stroke="rgba(88,28,135,0.22)" stroke-width="22" stroke-linecap="round" transform="translate(3,5)"/>
+          <path d="${d}" fill="none" stroke="#4c1d95" stroke-width="22" stroke-linecap="round"/>
+          <path d="${d}" fill="none" stroke="${snake.body}" stroke-width="15" stroke-linecap="round"/>
+          <path d="${d}" fill="none" stroke="${snake.belly}" stroke-width="6" stroke-dasharray="6 14" stroke-linecap="round"/>
+          <g transform="translate(${hx}, ${hy})">
+            <path d="M 0 14 L -4 23 M 0 14 L 4 23" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="0" cy="0" r="16" fill="${snake.body}" stroke="#4c1d95" stroke-width="3.5"/>
+            <circle cx="-6" cy="-3" r="4.2" fill="#ffffff"/>
+            <circle cx="6" cy="-3" r="4.2" fill="#ffffff"/>
+            <circle cx="-5.5" cy="-3" r="2.2" fill="#1e1b4b"/>
+            <circle cx="6.5" cy="-3" r="2.2" fill="#1e1b4b"/>
+            <ellipse cx="-9" cy="4" rx="3" ry="1.8" fill="#fda4af"/>
+            <ellipse cx="9" cy="4" rx="3" ry="1.8" fill="#fda4af"/>
+          </g>
+        </g>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    // --- 7. GAME STATE & RAINBOW/COLOR TURN SYNC ---
+    const state = {
+      players: [],
+      currentIndex: 0,
+      isAnimating: false,
+      gameOver: false,
+      setupCount: 2,
+      setupConfigs: [
+        { name: 'Player 1', colorId: 'ruby', isAI: false },
+        { name: 'Kitty Bot', colorId: 'rainbow', isAI: true },
+        { name: 'Player 3', colorId: 'blue', isAI: true },
+        { name: 'Player 4', colorId: 'gold', isAI: true }
+      ]
+    };
+
+    let liveSpotlight = null;
+    let glitter = null;
+    let toastTimeout = null;
+
+    const DICE_PIPS = {
+      1: [4],
+      2: [2, 6],
+      3: [2, 4, 6],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+
+    function setDiceFace(val) {
+      const pips = document.querySelectorAll('#dice-cube .pip');
+      const active = DICE_PIPS[val] || DICE_PIPS[6];
+      pips.forEach((pip, idx) => pip.classList.toggle('show', active.includes(idx)));
+    }
+
+    function showToast(msg, accentColor = null) {
+      const toast = document.getElementById('floating-toast');
+      toast.textContent = msg;
+      if (accentColor) {
+        toast.style.borderColor = accentColor;
+      }
+      toast.classList.add('visible');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('visible');
+      }, 2800);
+    }
+
+    function applyTurnColorPalette(palette) {
+      const root = document.documentElement.style;
+      root.setProperty('--turn-primary', palette.primary);
+      root.setProperty('--turn-dark', palette.dark);
+      root.setProperty('--turn-glow', palette.glow);
+      root.setProperty('--turn-soft', palette.soft);
+      root.setProperty('--turn-border', palette.border);
+
+      const rollBtn = document.getElementById('btn-roll');
+      const dock = document.getElementById('floating-dice-dock');
+      const hudPill = document.getElementById('hud-turn-pill');
+
+      if (palette.isRainbow) {
+        rollBtn.classList.add('rainbow-bg');
+        dock.classList.add('rainbow-border');
+        hudPill.classList.add('rainbow-bg');
+        hudPill.style.background = '';
+      } else {
+        rollBtn.classList.remove('rainbow-bg');
+        dock.classList.remove('rainbow-border');
+        hudPill.classList.remove('rainbow-bg');
+        hudPill.style.background = palette.primary;
+      }
+    }
+
+    // --- 8. SETUP MODAL WITH COLOR & RAINBOW PICKER ---
+    function renderSetupPlayers() {
+      const container = document.getElementById('setup-players-list');
+      container.innerHTML = '';
+
+      for (let i = 0; i < state.setupCount; i++) {
+        const cfg = state.setupConfigs[i];
+        const pal = getPaletteById(cfg.colorId);
+        const imgSrc = kitty3DSnapshots[pal.id] || '';
+
+        const row = document.createElement('div');
+        row.className = `flex flex-col gap-2 rounded-2xl p-2.5 border-2 transition ${pal.isRainbow ? 'rainbow-border' : ''}`;
+        row.style.backgroundColor = pal.soft;
+        if (!pal.isRainbow) row.style.borderColor = pal.border;
+
+        const swatchesHtml = COLOR_PALETTE.map(c => {
+          const isSel = c.id === cfg.colorId;
+          const styleAttr = c.isRainbow
+            ? `background: var(--rainbow-grad); background-size: 220% 220%;`
+            : `background: ${c.primary};`;
+          return `
+            <button
+              type="button"
+              data-p-idx="${i}"
+              data-c-id="${c.id}"
+              class="color-swatch ${isSel ? 'selected' : ''}"
+              style="${styleAttr}"
+              title="${c.name}"
+              aria-label="${c.name}"
+            >${c.isRainbow ? '🌈' : ''}</button>
+          `;
+        }).join('');
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="w-11 h-11 rounded-xl bg-white border-2 shrink-0 p-0.5 flex items-center justify-center shadow-sm" style="border-color:${pal.primary}">
+              <img src="${imgSrc}" alt="${pal.name}" class="w-full h-full object-contain" />
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.2 rounded-full text-[10px] font-fredoka font-bold text-white ${pal.isRainbow ? 'rainbow-bg' : ''}" style="${pal.isRainbow ? '' : `background:${pal.primary}`}">
+                  P${i + 1} • ${pal.name}
+                </span>
+              </div>
+              <input
+                type="text"
+                maxlength="14"
+                value="${cfg.name}"
+                data-idx="${i}"
+                class="setup-name-inp w-full bg-white border-2 rounded-xl px-2.5 py-1 text-xs sm:text-sm font-bold text-gray-900 outline-none"
+                style="border-color:${pal.border}"
+                placeholder="Player ${i + 1}"
+              />
+            </div>
+            ${i > 0 ? `
+              <button type="button" data-ai-idx="${i}" class="setup-ai-btn min-h-[38px] px-2.5 py-1 rounded-xl text-xs font-bold border-2 transition shrink-0 ${
+                cfg.isAI ? 'bg-purple-600 border-purple-700 text-white' : 'bg-white border-pink-200 text-pink-800'
+              }">
+                ${cfg.isAI ? '🤖 CPU' : '👤 Human'}
+              </button>
+            ` : `
+              <span class="px-2 py-1 rounded-xl text-[11px] font-bold bg-white/85 text-pink-800 shrink-0">
+                👤 You
+              </span>
+            `}
+          </div>
+          <div class="flex items-center justify-between pl-1">
+            <span class="text-[11px] font-bold text-pink-900/80">Color:</span>
+            <div class="flex items-center gap-1.5">${swatchesHtml}</div>
+          </div>
+        `;
+        container.appendChild(row);
+      }
+
+      container.querySelectorAll('.setup-name-inp').forEach(inp => {
+        inp.addEventListener('input', e => {
+          state.setupConfigs[Number(e.target.dataset.idx)].name = e.target.value;
+        });
+      });
+
+      container.querySelectorAll('.setup-ai-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const idx = Number(e.currentTarget.dataset.aiIdx);
+          state.setupConfigs[idx].isAI = !state.setupConfigs[idx].isAI;
+          renderSetupPlayers();
+        });
+      });
+
+      container.querySelectorAll('.color-swatch').forEach(sw => {
+        sw.addEventListener('click', e => {
+          const pIdx = Number(e.currentTarget.dataset.pIdx);
+          const cId = e.currentTarget.dataset.cId;
+          state.setupConfigs[pIdx].colorId = cId;
+          sfx.sparkle();
+          renderSetupPlayers();
+        });
+      });
+    }
+
+    function startNewGame() {
+      sfx.init();
+      state.players = [];
+      for (let i = 0; i < state.setupCount; i++) {
+        const cfg = state.setupConfigs[i];
+        const pal = getPaletteById(cfg.colorId);
+        state.players.push({
+          id: i,
+          name: (cfg.name || '').trim() || (i === 1 && cfg.isAI ? 'Kitty Bot' : `Player ${i + 1}`),
+          isAI: i === 0 ? false : cfg.isAI,
+          position: 1,
+          palette: pal
+        });
+      }
+
+      state.currentIndex = 0;
+      state.isAnimating = false;
+      state.gameOver = false;
+
+      document.getElementById('setup-modal').classList.add('hidden');
+      document.getElementById('win-modal').classList.add('hidden');
+
+      const first = state.players[0];
+      showToast(`✨ ${first.name} (${first.palette.name}) starts!`, first.palette.primary);
+
+      renderBoardTokens();
+      updateUI();
+
+      if (glitter) {
+        glitter.burst(window.innerWidth / 2, window.innerHeight * 0.4, first.palette.primary, 40);
+      }
+    }
+
+    // --- 9. BOARD TOKENS & FLOATING HUD/RACERS ---
+    function renderBoardTokens() {
+      const layer = document.getElementById('tokens-layer');
+      layer.innerHTML = '';
+
+      state.players.forEach((p, idx) => {
+        const el = document.createElement('div');
+        el.id = `kitty-token-${p.id}`;
+        el.className = 'kitty-token';
+        el.innerHTML = `
+          <span class="token-tag ${p.palette.isRainbow ? 'rainbow-bg' : ''}" style="${p.palette.isRainbow ? '' : `background:${p.palette.primary}`}">P${idx + 1}</span>
+          <img src="${kitty3DSnapshots[p.palette.id] || ''}" alt="${p.name}" />
+          <div class="token-aura" style="background:radial-gradient(circle, ${p.palette.primary} 15%, transparent 72%); box-shadow: 0 0 12px ${p.palette.primary};"></div>
+        `;
+        layer.appendChild(el);
+      });
+
+      positionTokens();
+    }
+
+    function positionTokens(slidingPlayerId = null) {
+      const groups = {};
+      state.players.forEach(p => {
+        if (!groups[p.position]) groups[p.position] = [];
+        groups[p.position].push(p);
+      });
+
+      const offsets = [
+        { dx: -1.9, dy: -1.6 },
+        { dx: 1.9, dy: -1.6 },
+        { dx: -1.9, dy: 1.8 },
+        { dx: 1.9, dy: 1.8 }
+      ];
+
+      state.players.forEach((p, idx) => {
+        const el = document.getElementById(`kitty-token-${p.id}`);
+        if (!el) return;
+        const base = getSquareCoords(p.position);
+        const occ = groups[p.position];
+        const occIdx = occ.indexOf(p);
+
+        let ox = 0, oy = 0;
+        if (occ.length > 1) {
+          ox = offsets[occIdx % offsets.length].dx;
+          oy = offsets[occIdx % offsets.length].dy;
+        }
+
+        el.style.left = `${base.x + ox}%`;
+        el.style.top = `${base.y + oy}%`;
+        el.classList.toggle('sliding', slidingPlayerId === p.id);
+        el.classList.toggle('is-active', idx === state.currentIndex && !state.gameOver);
+      });
+    }
+
+    function updateUI() {
+      const active = state.players[state.currentIndex];
+      if (!active) return;
+
+      applyTurnColorPalette(active.palette);
+      if (liveSpotlight) {
+        liveSpotlight.setPalette(active.palette);
+      }
+
+      document.getElementById('hud-turn-label').textContent =
+        `P${active.id + 1}: ${active.name} (${active.palette.name}) • ${active.position}`;
+
+      const rollBtn = document.getElementById('btn-roll');
+      const rollText = document.getElementById('btn-roll-text');
+      rollBtn.disabled = state.isAnimating || state.gameOver || active.isAI;
+      rollText.textContent = active.isAI ? 'CPU...' : `ROLL P${active.id + 1}`;
+
+      // Compact Floating Racers Strip
+      const racersEl = document.getElementById('floating-racers');
+      racersEl.innerHTML = '';
+
+      state.players.forEach((p, idx) => {
+        const isTurn = idx === state.currentIndex && !state.gameOver;
+        const pill = document.createElement('div');
+        pill.className = `flex items-center gap-1.5 px-2 py-1 rounded-full border-2 transition shrink-0 ${
+          isTurn ? 'bg-white shadow-md scale-105' : 'bg-white/75 opacity-80'
+        } ${p.palette.isRainbow ? 'rainbow-border' : ''}`;
+        if (!p.palette.isRainbow) {
+          pill.style.borderColor = isTurn ? p.palette.primary : p.palette.border;
+        }
+
+        pill.innerHTML = `
+          <img src="${kitty3DSnapshots[p.palette.id] || ''}" alt="${p.name}" class="w-6 h-6 object-contain" />
+          <span class="text-[11px] font-fredoka font-bold text-gray-900">P${idx + 1}</span>
+          <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold text-white ${p.palette.isRainbow ? 'rainbow-bg' : ''}" style="${p.palette.isRainbow ? '' : `background:${p.palette.primary}`}">
+            ${p.position}
+          </span>
+        `;
+        racersEl.appendChild(pill);
+      });
+
+      positionTokens();
+    }
+
+    // --- 10. TURN EXECUTION & ANIMATION ---
+    const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+    async function handleTurn() {
+      if (state.isAnimating || state.gameOver) return;
+      const player = state.players[state.currentIndex];
+      if (!player) return;
+
+      state.isAnimating = true;
+      updateUI();
+
+      const diceEl = document.getElementById('dice-cube');
+      const rect = diceEl.getBoundingClientRect();
+      if (glitter) {
+        glitter.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, player.palette.primary, 24);
+      }
+
+      diceEl.classList.add('rolling');
+      for (let i = 0; i < 9; i++) {
+        setDiceFace(Math.floor(Math.random() * 6) + 1);
+        sfx.diceTick();
+        await sleep(50);
+      }
+
+      const roll = Math.floor(Math.random() * 6) + 1;
+      setDiceFace(roll);
+      diceEl.classList.remove('rolling');
+
+      const startPos = player.position;
+      let targetPos = startPos + roll;
+      let bounced = false;
+
+      if (targetPos > 100) {
+        targetPos = 100 - (targetPos - 100);
+        bounced = true;
+      }
+
+      if (!bounced) {
+        for (let step = startPos + 1; step <= targetPos; step++) {
+          player.position = step;
+          sfx.hop(step);
+          positionTokens();
+          await sleep(220);
+        }
+        showToast(`🎲 ${player.name} rolled ${roll} → Square ${targetPos}`, player.palette.primary);
+      } else {
+        for (let step = startPos + 1; step <= 100; step++) {
+          player.position = step;
+          sfx.hop(step);
+          positionTokens();
+          await sleep(200);
+        }
+        for (let step = 99; step >= targetPos; step--) {
+          player.position = step;
+          sfx.hop(step);
+          positionTokens();
+          await sleep(200);
+        }
+        showToast(`🎲 ${player.name} rolled ${roll} & bounced to ${targetPos}!`, player.palette.primary);
+      }
+
+      const jump = JUMP_MAP[player.position];
+      if (jump) {
+        await sleep(220);
+        const fromSq = player.position;
+        player.position = jump.to;
+
+        const tokenEl = document.getElementById(`kitty-token-${player.id}`);
+        if (tokenEl && glitter) {
+          const tRect = tokenEl.getBoundingClientRect();
+          glitter.burst(tRect.left + tRect.width / 2, tRect.top + tRect.height / 2, player.palette.primary, 36);
+        }
+
+        if (jump.type === 'ladder') {
+          sfx.ladder();
+          showToast(`🪜 ${player.name} climbed a ladder ${fromSq} → ${jump.to}!`, '#d97706');
+        } else {
+          sfx.snake();
+          showToast(`🐍 ${player.name} slid down a snake ${fromSq} → ${jump.to}!`, '#7e22ce');
+        }
+        positionTokens(player.id);
+        await sleep(780);
+      }
+
+      if (player.position === 100) {
+        state.gameOver = true;
+        state.isAnimating = false;
+        updateUI();
+        sfx.win();
+        showVictory(player);
+        return;
+      }
+
+      if (roll === 6) {
+        sfx.bonusSix();
+        showToast(`⭐ Lucky 6! ${player.name} gets a bonus roll!`, player.palette.primary);
+        state.isAnimating = false;
+        updateUI();
+        if (player.isAI) {
+          await sleep(720);
+          handleTurn();
+        }
+      } else {
+        state.currentIndex = (state.currentIndex + 1) % state.players.length;
+        state.isAnimating = false;
+        updateUI();
+
+        const nextPlayer = state.players[state.currentIndex];
+        if (nextPlayer && nextPlayer.isAI && !state.gameOver) {
+          await sleep(780);
+          handleTurn();
+        }
+      }
+    }
+
+    function showVictory(winner) {
+      const card = document.getElementById('win-card');
+      card.style.borderColor = winner.palette.primary;
+      const preview = document.getElementById('winner-3d-preview');
+      preview.style.borderColor = winner.palette.primary;
+      preview.style.backgroundColor = winner.palette.soft;
+
+      document.getElementById('winner-kitty-img').src = kitty3DSnapshots[winner.palette.id] || '';
+      const pill = document.getElementById('winner-pill');
+      pill.className = `inline-block px-3 py-1 rounded-full text-xs font-bold text-white mb-1 ${winner.palette.isRainbow ? 'rainbow-bg' : ''}`;
+      if (!winner.palette.isRainbow) pill.style.backgroundColor = winner.palette.primary;
+      pill.textContent = `${winner.palette.name.toUpperCase()} KITTY`;
+      document.getElementById('winner-name-text').textContent = `${winner.name} Wins!`;
+
+      document.getElementById('win-modal').classList.remove('hidden');
+
+      if (glitter) {
+        for (let i = 0; i < 5; i++) {
+          setTimeout(() => {
+            glitter.burst(
+              window.innerWidth * (0.2 + Math.random() * 0.6),
+              window.innerHeight * (0.2 + Math.random() * 0.4),
+              winner.palette.primary,
+              42
+            );
+          }, i * 300);
+        }
+      }
+    }
+
+    // --- 11. INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+      generate3DKittySnapshots();
+      liveSpotlight = new Live3DSpotlight('live-3d-kitty-canvas');
+      glitter = new GlitterEngine('glitter-canvas');
+
+      buildBoard();
+      renderSetupPlayers();
+
+      document.querySelectorAll('.count-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.setupCount = Number(btn.dataset.count);
+          document.querySelectorAll('.count-btn').forEach(b => {
+            const active = Number(b.dataset.count) === state.setupCount;
+            b.className = active
+              ? 'count-btn min-h-[40px] rounded-2xl font-fredoka font-bold text-xs sm:text-sm border-2 border-pink-500 bg-pink-500 text-white shadow-sm transition'
+              : 'count-btn min-h-[40px] rounded-2xl font-fredoka font-bold text-xs sm:text-sm border-2 border-pink-200 bg-pink-50 text-pink-700 hover:border-pink-400 transition';
+          });
+          renderSetupPlayers();
+        });
+      });
+
+      document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+      document.getElementById('btn-roll').addEventListener('click', handleTurn);
+
+      document.getElementById('btn-new-game').addEventListener('click', () => {
+        renderSetupPlayers();
+        document.getElementById('setup-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-play-again').addEventListener('click', () => {
+        document.getElementById('win-modal').classList.add('hidden');
+        renderSetupPlayers();
+        document.getElementById('setup-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-rules').addEventListener('click', () => {
+        document.getElementById('rules-modal').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-close-rules').addEventListener('click', () => {
+        document.getElementById('rules-modal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-glitter-burst').addEventListener('click', () => {
+        sfx.sparkle();
+        const active = state.players[state.currentIndex] || { palette: COLOR_PALETTE[0] };
+        glitter.burst(window.innerWidth * 0.5, window.innerHeight * 0.35, active.palette.primary, 50);
+      });
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        document.getElementById('sound-icon').textContent = sfx.enabled ? '🔊' : '🔇';
+      });
+    });
+  </script>
+</body>
+</html>
